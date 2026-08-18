@@ -6,9 +6,10 @@ import { userId } from '@/lib/auth';
 
 export const QuotesContext = createContext(undefined);
 
-const updatedInitialQuotes = initialQuotes.map((quote) => ({
+const updatedInitialQuotes = initialQuotes.map((quote, index) => ({
   ...quote,
   likedBy: [],
+  id: index,
 }));
 
 export function QuotesContextProvider({ children }) {
@@ -25,19 +26,29 @@ export function QuotesContextProvider({ children }) {
     }
   }
 
-  function handleLike() {
+  function likeQuote(quoteId) {
     setQuotes((prevQuotes) => {
-      return prevQuotes.map((quote, elementIndex) => {
-        if (elementIndex === index) {
-          const isLiked = quote.likedBy.includes(userId);
+      return prevQuotes.map((quote) => {
+        if (quote.id === quoteId) {
           return {
             ...quote,
-            likedBy: isLiked
-              ? quote.likedBy.filter((id) => id !== userId)
-              : [...quote.likedBy, userId],
+            likedBy: [...quote.likedBy, userId],
           };
         }
+        return quote;
+      });
+    });
+  }
 
+  function unlikeQuote(quoteId) {
+    setQuotes((prevQuotes) => {
+      return prevQuotes.map((quote) => {
+        if (quote.id === quoteId) {
+          return {
+            ...quote,
+            likedBy: quote.likedBy.filter((id) => id !== userId),
+          };
+        }
         return quote;
       });
     });
@@ -48,7 +59,8 @@ export function QuotesContextProvider({ children }) {
       value={{
         quotes,
         index,
-        handleLike,
+        likeQuote,
+        unlikeQuote,
         handleNextClick,
         handlePrevClick,
       }}

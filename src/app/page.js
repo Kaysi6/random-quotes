@@ -7,10 +7,17 @@ import { AuthorText } from '@/components/AuthorText';
 import { Card } from '@/components/card';
 import { QuotesContext } from '@/app/context/QuotesContext';
 import { userId } from '@/lib/auth';
+import Link from 'next/link';
 
 export default function Home() {
-  const { quotes, index, handleLike, handleNextClick, handlePrevClick } =
-    useContext(QuotesContext);
+  const {
+    quotes,
+    index,
+    likeQuote,
+    unlikeQuote,
+    handleNextClick,
+    handlePrevClick,
+  } = useContext(QuotesContext);
 
   const isLikedQuote = quotes[index].likedBy.includes(userId);
   return (
@@ -33,12 +40,26 @@ export default function Home() {
               variant='primary'
             />
             <Button
-              onClick={handleLike}
-              label={isLikedQuote ? '👍🏻' : '👎🏻'}
+              onClick={() =>
+                isLikedQuote
+                  ? unlikeQuote(quotes[index].id)
+                  : likeQuote(quotes[index].id)
+              }
+              label={isLikedQuote ? '♥︎' : '♡'}
               variant='icon'
             />
           </div>
         </Card>
+        <h2>
+          Click{' '}
+          <Link
+            href='/user/quotes/liked'
+            className='text-blue-400  hover:text-blue-900 font-medium'
+          >
+            here!!
+          </Link>{' '}
+          to see liked quotes.
+        </h2>
       </main>
     </div>
   );
