@@ -1,50 +1,23 @@
 'use client';
 
-import { quotes as initialQuotes } from '@/app/quotes';
-import { useState } from 'react';
+import { useContext } from 'react';
 import { Button } from '@/components/button';
 import { QuoteText } from '@/components/QuoteText';
 import { AuthorText } from '@/components/AuthorText';
 import { Card } from '@/components/card';
-
-const userId = 'user-1';
-
-const updatedInitialQuotes = initialQuotes.map((quote) => ({
-  ...quote,
-  likedBy: [],
-}));
+import { QuotesContext } from '@/app/context/QuotesContext';
+import { userId } from '@/lib/auth';
+import Link from 'next/link';
 
 export default function Home() {
-  const [index, setIndex] = useState(0);
-  const [quotes, setQuotes] = useState(updatedInitialQuotes);
-
-  function handleNextClick() {
-    if (index < quotes.length - 1) setIndex(index + 1);
-  }
-
-  function handlePrevClick() {
-    if (index > 0) {
-      setIndex(index - 1);
-    }
-  }
-
-  function handleLike() {
-    setQuotes((prevQuotes) => {
-      return prevQuotes.map((quote, elementIndex) => {
-        if (elementIndex === index) {
-          const isLiked = quote.likedBy.includes(userId);
-          return {
-            ...quote,
-            likedBy: isLiked
-              ? quote.likedBy.filter((id) => id !== userId)
-              : [...quote.likedBy, userId],
-          };
-        }
-
-        return quote;
-      });
-    });
-  }
+  const {
+    quotes,
+    index,
+    likeQuote,
+    unlikeQuote,
+    handleNextClick,
+    handlePrevClick,
+  } = useContext(QuotesContext);
 
   const isLikedQuote = quotes[index].likedBy.includes(userId);
   return (
@@ -67,12 +40,26 @@ export default function Home() {
               variant='primary'
             />
             <Button
-              onClick={handleLike}
-              label={isLikedQuote ? '👍🏻' : '👎🏻'}
+              onClick={() =>
+                isLikedQuote
+                  ? unlikeQuote(quotes[index].id)
+                  : likeQuote(quotes[index].id)
+              }
+              label={isLikedQuote ? '♥︎' : '♡'}
               variant='icon'
             />
           </div>
         </Card>
+        <h2>
+          Click{' '}
+          <Link
+            href='/user/quotes/liked'
+            className='text-blue-400  hover:text-blue-900 font-medium'
+          >
+            here!!
+          </Link>{' '}
+          to see liked quotes.
+        </h2>
       </main>
     </div>
   );
