@@ -1,3 +1,5 @@
+import { H1 } from '@/components/ui/typography/H1';
+
 export function QuoteText({ children }) {
-  return <p className='text-2xl italic'>{children}</p>;
+  return <H1>{children}</H1>;
 }
