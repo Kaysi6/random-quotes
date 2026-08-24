@@ -1,3 +1,5 @@
+import { Small } from '@/components/ui/typography/Small';
+
 export function AuthorText({ children }) {
-  return <span className='text-sm text-gray-500'>{children}</span>;
+  return <Small className='block text-right'>- {children}</Small>;
 }
